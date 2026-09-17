@@ -580,6 +580,12 @@ private final class LimbaHandler implements MintHandler {
          if (hdlr != null) {
             Element xmlrslt = IvyXml.getChild(xml,"RESULT");
             hdlr.handleResponse(xmlrslt);
+            String text = IvyXml.getTextElement(xmlrslt,"RESPONSE");
+            if (text == null || 
+                  text.contains("No response") ||
+                  text.contains("<function=")) {
+               hdlr_map.put(rid,hdlr);
+             }
           }
        }
       catch (Throwable e) {
