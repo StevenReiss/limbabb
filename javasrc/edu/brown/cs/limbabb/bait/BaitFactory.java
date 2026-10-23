@@ -25,6 +25,7 @@ import edu.brown.cs.bubbles.bale.BaleConstants;
 import edu.brown.cs.bubbles.bale.BaleFactory;
 import edu.brown.cs.bubbles.batt.BattFactory;
 import edu.brown.cs.bubbles.bale.BaleConstants.BaleContextConfig;
+import edu.brown.cs.bubbles.bale.BaleConstants.BaleFileOverview;
 import edu.brown.cs.bubbles.board.BoardLog;
 import edu.brown.cs.bubbles.board.BoardPluginManager;
 import edu.brown.cs.bubbles.board.BoardProperties;
@@ -50,17 +51,26 @@ import edu.brown.cs.ivy.mint.MintHandler;
 import edu.brown.cs.ivy.mint.MintMessage;
 import edu.brown.cs.ivy.swing.SwingComboBox;
 import edu.brown.cs.ivy.swing.SwingGridPanel;
+import edu.brown.cs.ivy.swing.SwingKey;
+import edu.brown.cs.ivy.swing.SwingListSet;
 import edu.brown.cs.ivy.xml.IvyXml;
 import edu.brown.cs.ivy.xml.IvyXmlWriter;
 
 import org.w3c.dom.Element;
 
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dialog;
+import java.awt.Dimension;
 import java.awt.Point;
 import java.awt.event.ActionEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -68,9 +78,16 @@ import java.util.StringTokenizer;
 import java.util.TreeSet;
 
 import javax.swing.AbstractAction;
+import javax.swing.BorderFactory;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JMenu;
 import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu;
+import javax.swing.JScrollPane;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.TextAction;
 
 public final class BaitFactory implements BaitConstants, MintConstants
 {
@@ -133,6 +150,11 @@ public static void initialize(BudaRoot br)
 
    BaitStarter bs = new BaitStarter(br);
    bs.start();
+   
+   BaleFactory bf = BaleFactory.getFactory();
+   SwingKey k1 = new SwingKey("CODEEDIT",null,
+         new CompleteAction(),"ctrl shift SPACE");
+   bf.addToKeyMap(k1);
 }
 
 
@@ -998,6 +1020,175 @@ private final class BaitContexter implements BaleConstants.BaleContextListener {
 
 }	// end of inner class BucsContexter
 
+
+
+/********************************************************************************/
+/*                                                                              */
+/*      Editor Key Actions                                                      */
+/*                                                                              */
+/********************************************************************************/
+
+private static class CompleteAction extends TextAction {
+
+   private static final long serialVersionUID = 1;
+   
+   CompleteAction() {
+      super("BaitCompleteAction");
+    }
+   
+   @Override public void actionPerformed(ActionEvent e) {
+      BaleFactory bf = BaleFactory.getFactory();
+      BaleContextConfig cfg = bf.getEditConfig(e);
+      int pos = cfg.getOffset();
+//    String nm = cfg.getFullName();
+//    int lno = cfg.getLineNumber();
+      String mthd = cfg.getMethodName();
+      BaleFileOverview bfo = cfg.getDocument();
+      List<BumpLocation> locs = null;
+      if (mthd != null) {
+         BumpClient bc = BumpClient.getBump();
+         locs = bc.findMethod(null,mthd,false);
+       }
+      int sloc = 0;
+      int eloc = bfo.getLength();
+      int ipos = pos;
+      if (locs != null && locs.size() == 1) {
+         BumpLocation loc = locs.get(0);
+         BoardLog.logD("BAIT","Location found " + loc + " " + eloc + " " + pos);
+         int sloc1 = bfo.mapOffsetToJava(loc.getOffset());
+         int eloc1 = bfo.mapOffsetToJava(loc.getEndOffset());
+         BoardLog.logD("BAIT","Check Location " + sloc1 + " " + eloc1);
+         if (sloc1 != 0 && pos >= sloc1 && pos <= eloc1) {
+            sloc = sloc1;
+            eloc = eloc1;
+            ipos = pos - sloc;
+          }
+       }
+      try {
+         BoardLog.logD("BAIT","Check complete " +  sloc + " " + eloc + " " + ipos + " " +
+               bfo + " " + bfo.getLength());
+         String txt = bfo.getText(sloc,eloc-sloc);
+         BoardLog.logD("BAIT","Text check " + txt);
+         if (txt == null) return;
+         String t1 = txt.substring(0,ipos);
+         String t2 = txt.substring(ipos);
+         String pass = t1 + "/*@@@*/" + t2;
+         BoardLog.logD("BAIT","Text pass " + pass);
+         
+         if (mthd != null) {
+            pass = "The following code is in " + mthd + ".\n\n" + pass;
+          }
+         
+         CommandArgs args =  new CommandArgs();
+         BaitFactory baf = BaitFactory.getFactory();
+         baf.issueCommand("COMPLETE",args, "CONTENTS",pass,
+               new CompletionShower(cfg));
+       }
+      catch (BadLocationException ex) { }
+   }
+   
+   
+}       // end of inner class CompleteAction
+
+
+private static class CompletionShower extends MouseAdapter implements ResponseHandler {
+
+   private BaleContextConfig context_config;
+   private JList<String> option_list;
+   private List<String> base_options;
+   private String result_value;
+   
+   CompletionShower(BaleContextConfig cfg) {
+      context_config = cfg;
+      option_list = null;
+      result_value = null;
+      base_options = null;
+    }
+   
+   @Override public void handleResponse(Element xml) {
+      BoardLog.logD("BAIT","Completion response " + 
+            IvyXml.convertXmlToString(xml));
+      List<String> conts = new ArrayList<>();
+      for (Element jelt : IvyXml.children(xml,"JAVA")) {
+         String c = IvyXml.getText(jelt);
+         conts.add(c);
+       }
+      
+      showChooserDialog(conts);
+      if (result_value == null) return;
+      
+      BoardLog.logD("BAIT","Insert " + result_value);
+    }
+   
+   private void showChooserDialog(List<String> options) {
+      result_value = null;
+      if (options == null || options.isEmpty()) {
+         options = new ArrayList<>();
+         options.add("/* nothing to insert */");
+       }
+      
+      base_options = options;
+      Set<String> done = new HashSet<>();
+      List<String> htmlopts = new ArrayList<>();
+      for (String s : options) {
+         if (!done.add(s)) continue;
+         s = s.replace("/*@@@*/","       ");
+         String s1 = "<html><pre>" + s + "</pre></html>";
+         htmlopts.add(s1);   
+       }
+      option_list = new JList<>(new SwingListSet<>(htmlopts));
+      option_list.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+      option_list.setCellRenderer(new CompletionCellRenderer());
+      option_list.addMouseListener(this);
+      
+      JScrollPane jsp = new JScrollPane(option_list);
+      Dimension d = option_list.getPreferredSize();
+      jsp.setPreferredSize(new Dimension(d.width,Math.min(d.height + 23,400)));
+      
+      Object [] opts = { "CANCEL" };
+      int fg = JOptionPane.showOptionDialog(context_config.getEditor(),
+            jsp,"Select Continuation",JOptionPane.DEFAULT_OPTION,
+            JOptionPane.PLAIN_MESSAGE,null,opts,null);
+      if (fg == 0) result_value = null;
+    }
+   
+   @Override public void mouseClicked(MouseEvent e) {
+      int index = option_list.locationToIndex(e.getPoint());
+      if (index >= 0) {
+         option_list.setSelectedIndex(index);
+         result_value = base_options.get(index);
+         for (Component c = (Component) e.getSource();
+            c != null; c = c.getParent()) {
+            if (c instanceof Dialog) {
+               Dialog dg = (Dialog) c;
+               dg.setVisible(false);
+               break;
+             }
+          }
+       }
+    }
+   
+}
+   
+
+private static final class CompletionCellRenderer extends DefaultListCellRenderer {
+
+   @Override public Component getListCellRendererComponent(JList<?> list,Object value,
+         int index,boolean selected,boolean hasfocus) {
+      JLabel label = (JLabel) super.getListCellRendererComponent(list,value,index,
+            selected,hasfocus);
+      label.setBorder(BorderFactory.createLineBorder(Color.BLACK,5,true));
+      Color bkg = Color.WHITE;
+      if (index%2 == 1) {
+         bkg = Color.YELLOW.brighter().brighter();
+       }
+      label.setBackground(bkg);
+      return label;
+    }
+   
+}       // end of inner class CompletionCellRenderer
+
+   
 
 }      // end of class BaitFactory
 

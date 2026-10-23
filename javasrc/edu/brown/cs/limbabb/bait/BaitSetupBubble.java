@@ -116,7 +116,8 @@ JComponent getSetupPanel()
    pnl.addFileField("",(File) null,JFileChooser.FILES_ONLY,
          new StyleFileAction(),null);
    pnl.addSeparator();
-   pnl.addTextArea("Code Context",bp.getProperty("Bait.ollama.context"),null);
+   context_area = pnl.addTextArea("Code Context",bp.getProperty("Bait.ollama.context"),
+         null);
    pnl.addFileField("",(File) null,JFileChooser.FILES_ONLY,
          new ContextFileAction(),null);
    pnl.addSeparator(); 
@@ -227,11 +228,11 @@ private final class UpdateHandler implements ActionListener {
       BaitSetupBubble.this.setVisible(false);
     }
 
-}       // end of inner class CancelHandler
+}       // end of inner class UpdateHandler
 
 
 
-}       // end of class BaitSetupBubble
+}      // end of class BaitSetupBubble
 
 
 
