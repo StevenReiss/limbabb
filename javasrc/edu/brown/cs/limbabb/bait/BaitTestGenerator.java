@@ -389,7 +389,7 @@ private void getContents()
    context_contents = null;
    try {
       context_contents = bfo.getText(bump_location.getDefinitionOffset(),
-	    bump_location.getDefinitionEndOffset() - bump_location.getDefinitionOffset());
+            bump_location.getDefinitionEndOffset() - bump_location.getDefinitionOffset());
     }
    catch (BadLocationException e) {
       BoardLog.logE("BAIT","Problem getting text for method",e);

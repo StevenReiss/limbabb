@@ -1,21 +1,21 @@
 /********************************************************************************/
-/*										*/
-/*		BaitFactory.java					       */
-/*										*/
-/*	Factory for setting up and interface semantic analysis with bubbles	*/
-/*										*/
+/*                                                                              */
+/*              BaitFactory.java                                               */
+/*                                                                              */
+/*      Factory for setting up and interface semantic analysis with bubbles     */
+/*                                                                              */
 /********************************************************************************/
-/*	Copyright 2011 Brown University -- Steven P. Reiss		      */
+/*      Copyright 2011 Brown University -- Steven P. Reiss                    */
 /*********************************************************************************
- *  Copyright 2011, Brown University, Providence, RI.				 *
- *										 *
- *			  All Rights Reserved					 *
- *										 *
- * This program and the accompanying materials are made available under the	 *
+ *  Copyright 2011, Brown University, Providence, RI.                            *
+ *                                                                               *
+ *                        All Rights Reserved                                    *
+ *                                                                               *
+ * This program and the accompanying materials are made available under the      *
  * terms of the Eclipse Public License v1.0 which accompanies this distribution, *
- * and is available at								 *
- *	http://www.eclipse.org/legal/epl-v10.html				 *
- *										 *
+ * and is available at                                                           *
+ *      http://www.eclipse.org/legal/epl-v10.html                                *
+ *                                                                               *
  ********************************************************************************/
 
 
@@ -87,6 +87,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPopupMenu;
 import javax.swing.JScrollPane;
 import javax.swing.text.BadLocationException;
+import javax.swing.text.Position;
 import javax.swing.text.TextAction;
 
 public final class BaitFactory implements BaitConstants, MintConstants
@@ -94,9 +95,9 @@ public final class BaitFactory implements BaitConstants, MintConstants
 
 
 /********************************************************************************/
-/*										*/
-/*	Private Storage 							*/
-/*										*/
+/*                                                                              */
+/*      Private Storage                                                         */
+/*                                                                              */
 /********************************************************************************/
 
 private boolean server_running;
@@ -109,9 +110,9 @@ private static BaitFactory the_factory = new BaitFactory();
 
 
 /********************************************************************************/
-/*										*/
-/*	Setup methods								*/
-/*										*/
+/*                                                                              */
+/*      Setup methods                                                           */
+/*                                                                              */
 /********************************************************************************/
 
 public static void setup()
@@ -128,7 +129,7 @@ private static final class ResourceFilter implements BoardPluginFilter {
       return false;
     }
 
-}	// end of inner class ResSurceFilter
+}       // end of inner class ResSurceFilter
 
 
 
@@ -143,9 +144,9 @@ public static void initialize(BudaRoot br)
       case NORMAL :
       case CLIENT :
          the_factory.setupCallbacks();
-	 break;
+         break;
       case SERVER :
-	 break;
+         break;
     }
 
    BaitStarter bs = new BaitStarter(br);
@@ -175,9 +176,9 @@ public static BaitFactory getFactory()
 
 
 /********************************************************************************/
-/*										*/
-/*	Constructors								*/
-/*										*/
+/*                                                                              */
+/*      Constructors                                                            */
+/*                                                                              */
 /********************************************************************************/
 
 private BaitFactory()
@@ -195,19 +196,19 @@ private BaitFactory()
    switch (BoardSetup.getSetup().getRunMode()) {
       case NORMAL :
       case CLIENT :
-	 break;
+         break;
       case SERVER :
-	 mc.register("<BAIT TYPE='START' />",new StartHandler());
-	 break;
+         mc.register("<BAIT TYPE='START' />",new StartHandler());
+         break;
     }
 }
 
 
 
 /********************************************************************************/
-/*										*/
-/*	Starting methods							*/
-/*										*/
+/*                                                                              */
+/*      Starting methods                                                        */
+/*                                                                              */
 /********************************************************************************/
 
 private void start()
@@ -294,32 +295,32 @@ private boolean startLimba()
       StringBuffer buf = new StringBuffer();
       StringTokenizer tok = new StringTokenizer(xcp,":;");
       while (tok.hasMoreTokens()) {
-	 String elt = tok.nextToken();
-	 if (!elt.startsWith("/") &&  !elt.startsWith("\\")) {
-	    if (elt.equals("eclipsejar")) {
-	       elt = setup.getEclipsePath();
-	     }
-	    else if (elt.equals("limba.jar") && jarfile != null) {
-	       elt = jarfile.getPath();
-	     }
-	    else {
-	       String oelt = elt;
-	       elt = setup.getLibraryPath(elt);
-	       File f1 = new File(elt);
-	       if (!f1.exists()) {
-		  f1 = setup.getLibraryDirectory().getParentFile();
-		  File f2 = new File(f1,"dropins");
-		  File f3 = new File(f2,oelt);
-		  if (f3.exists()) {
+         String elt = tok.nextToken();
+         if (!elt.startsWith("/") &&  !elt.startsWith("\\")) {
+            if (elt.equals("eclipsejar")) {
+               elt = setup.getEclipsePath();
+             }
+            else if (elt.equals("limba.jar") && jarfile != null) {
+               elt = jarfile.getPath();
+             }
+            else {
+               String oelt = elt;
+               elt = setup.getLibraryPath(elt);
+               File f1 = new File(elt);
+               if (!f1.exists()) {
+                  f1 = setup.getLibraryDirectory().getParentFile();
+                  File f2 = new File(f1,"dropins");
+                  File f3 = new File(f2,oelt);
+                  if (f3.exists()) {
                      f1 = f3;
                      elt = f3.getPath();
                    }
-		}
-	       BoardLog.logD("BAIT","Use class path limba element " + elt);
-	     }
-	  }
-	 if (buf.length() > 0) buf.append(File.pathSeparator);
-	 buf.append(elt);
+                }
+               BoardLog.logD("BAIT","Use class path limba element " + elt);
+             }
+          }
+         if (buf.length() > 0) buf.append(File.pathSeparator);
+         buf.append(elt);
        }
       xcp = buf.toString();
     }
@@ -383,32 +384,32 @@ private boolean startLimba()
       String rslt = rply.waitForString(1000);
       BoardLog.logD("BAIT","Limba ping response " + rslt);
       if (rslt != null) {
-	 server_running = true;
-	 break;
+         server_running = true;
+         break;
        }
       if (i == 0) {
-	 try {
+         try {
             // make IGNORE_OUTPUT to clean up otutput
             exec = new IvyExec(args,null,IvyExec.ERROR_OUTPUT);    
-	    BoardLog.logD("BAIT","Run " + exec.getCommand());
-	  }
-	 catch (IOException e) {
-	    break;
-	  }
+            BoardLog.logD("BAIT","Run " + exec.getCommand());
+          }
+         catch (IOException e) {
+            break;
+          }
        }
       else {
-	 try {
-	    if (exec != null) {
-	       int sts = exec.exitValue();
-	       BoardLog.logD("BAIT","Limba server disappeared with status " + sts);
-	       break;
-	     }
-	  }
-	 catch (IllegalThreadStateException e) { }
+         try {
+            if (exec != null) {
+               int sts = exec.exitValue();
+               BoardLog.logD("BAIT","Limba server disappeared with status " + sts);
+               break;
+             }
+          }
+         catch (IllegalThreadStateException e) { }
        }
       
       try {
-	 Thread.sleep(2000);
+         Thread.sleep(2000);
        }
       catch (InterruptedException e) { }
     }
@@ -447,7 +448,7 @@ private static class BaitStarter extends Thread {
       the_factory.start();
     }
 
-}	// end of inner class BaitStarter
+}       // end of inner class BaitStarter
 
 
 private final class StartHandler implements MintHandler {
@@ -461,7 +462,7 @@ private final class StartHandler implements MintHandler {
       else msg.replyTo("<RESULT VALUE='false' />");
     }
 
-}	 // end of inner class StartHandler
+}        // end of inner class StartHandler
 
 
 
@@ -543,9 +544,9 @@ private static final class DummyResponder implements ResponseHandler {
 
 
 /********************************************************************************/
-/*										*/
-/*	Limba Server communication						*/
-/*										*/
+/*                                                                              */
+/*      Limba Server communication                                              */
+/*                                                                              */
 /********************************************************************************/
 
 Element sendLimbaMessage(String cmd,CommandArgs args,String cnts)
@@ -561,7 +562,7 @@ Element sendLimbaMessage(String cmd,CommandArgs args,String cnts)
    xw.field("DO",cmd);
    if (args != null) {
       for (Map.Entry<String,Object> ent : args.entrySet()) {
-	 xw.field(ent.getKey(),ent.getValue());
+         xw.field(ent.getKey(),ent.getValue());
        }
     }
    if (cnts != null) {
@@ -584,9 +585,9 @@ Element sendLimbaMessage(String cmd,CommandArgs args,String cnts)
 
 
 /********************************************************************************/
-/*										*/
-/*	Message handling							*/
-/*										*/
+/*                                                                              */
+/*      Message handling                                                        */
+/*                                                                              */
 /********************************************************************************/
 
 private final class LimbaHandler implements MintHandler {
@@ -616,7 +617,7 @@ private final class LimbaHandler implements MintHandler {
       msg.replyTo(rslt);
    }
 
-}	// end of inner class UpdateHandler
+}       // end of inner class UpdateHandler
 
 
 
@@ -626,7 +627,7 @@ private final class PingHandler implements MintHandler {
       msg.replyTo("<PONG/>");
     }
 
-}	// end of inner class UpdateHandler
+}       // end of inner class UpdateHandler
 
 
 
@@ -1018,7 +1019,7 @@ private final class BaitContexter implements BaleConstants.BaleContextListener {
        }
     }
 
-}	// end of inner class BucsContexter
+}       // end of inner class BucsContexter
 
 
 
@@ -1097,12 +1098,17 @@ private static class CompletionShower extends MouseAdapter implements ResponseHa
    private JList<String> option_list;
    private List<String> base_options;
    private String result_value;
+   private Position insert_pos;
    
    CompletionShower(BaleContextConfig cfg) {
       context_config = cfg;
       option_list = null;
       result_value = null;
       base_options = null;
+      try {
+         insert_pos = cfg.getDocument().createPosition(cfg.getOffset());
+       }
+      catch (BadLocationException e) { }
     }
    
    @Override public void handleResponse(Element xml) {
@@ -1113,11 +1119,19 @@ private static class CompletionShower extends MouseAdapter implements ResponseHa
          String c = IvyXml.getText(jelt);
          conts.add(c);
        }
-      
       showChooserDialog(conts);
       if (result_value == null) return;
       
       BoardLog.logD("BAIT","Insert " + result_value);
+      
+      // insert result_value here at insert_pos
+      BaleFileOverview bfo = context_config.getDocument();
+      try {
+         bfo.insertString(insert_pos.getOffset(),result_value,null);
+       }
+      catch (Throwable e) {
+         BoardLog.logE("BAIT","Problem inserting completion",e);
+       }
     }
    
    private void showChooserDialog(List<String> options) {

@@ -1,21 +1,21 @@
 /********************************************************************************/
-/*										*/
-/*		BaitGenerateEngine.java 					*/
-/*										*/
-/*	Handle setup with test cases, etc. for calling LIMBA						       */
-/*										*/
+/*                                                                              */
+/*              BaitGenerateEngine.java                                         */
+/*                                                                              */
+/*      Handle setup with test cases, etc. for calling LIMBA                                                   */
+/*                                                                              */
 /********************************************************************************/
-/*	Copyright 2011 Brown University -- Steven P. Reiss		      */
+/*      Copyright 2011 Brown University -- Steven P. Reiss                    */
 /*********************************************************************************
- *  Copyright 2011, Brown University, Providence, RI.				 *
- *										 *
- *			  All Rights Reserved					 *
- *										 *
- * This program and the accompanying materials are made available under the	 *
+ *  Copyright 2011, Brown University, Providence, RI.                            *
+ *                                                                               *
+ *                        All Rights Reserved                                    *
+ *                                                                               *
+ * This program and the accompanying materials are made available under the      *
  * terms of the Eclipse Public License v1.0 which accompanies this distribution, *
- * and is available at								 *
- *	http://www.eclipse.org/legal/epl-v10.html				 *
- *										 *
+ * and is available at                                                           *
+ *      http://www.eclipse.org/legal/epl-v10.html                                *
+ *                                                                               *
  ********************************************************************************/
 
 
@@ -71,26 +71,26 @@ class BaitGenerateEngine implements BaitConstants
 
 
 /********************************************************************************/
-/*										*/
-/*	Private Storage 							*/
-/*										*/
+/*                                                                              */
+/*      Private Storage                                                         */
+/*                                                                              */
 /********************************************************************************/
 
-private BumpLocation	bump_location;
-private boolean 	context_flag;
-private String		generate_description;
+private BumpLocation    bump_location;
+private boolean         context_flag;
+private String          generate_description;
 private List<BattCallTest> test_cases;
-private List<BattTest>	user_tests;
+private List<BattTest>  user_tests;
 private List<BaitUserFile> data_files;
-private String		test_code;
+private String          test_code;
 private String          code_description;
 
 
 
 /********************************************************************************/
-/*										*/
-/*	Constructors								*/
-/*										*/
+/*                                                                              */
+/*      Constructors                                                            */
+/*                                                                              */
 /********************************************************************************/
 
 BaitGenerateEngine(BumpLocation loc)
@@ -107,22 +107,22 @@ BaitGenerateEngine(BumpLocation loc)
 
 
 /********************************************************************************/
-/*										*/
-/*	Access methods								*/
-/*										*/
+/*                                                                              */
+/*      Access methods                                                          */
+/*                                                                              */
 /********************************************************************************/
 
-void setDescription(String d)			{ generate_description = d; }
+void setDescription(String d)                   { generate_description = d; }
 
-void setTestCases(List<BattCallTest> t) 	{ test_cases = t; }
+void setTestCases(List<BattCallTest> t)         { test_cases = t; }
 
-void setTestCode(String cd,String desc)			
+void setTestCode(String cd,String desc)                 
 { 
    test_code = cd; 
    code_description = desc;
 }
 
-void setUserTest(List<BattTest> t)		{ user_tests = t; }
+void setUserTest(List<BattTest> t)              { user_tests = t; }
 
 void setDataFiles(Collection<BaitUserFile> fl)
 {
@@ -133,12 +133,12 @@ void setDataFiles(Collection<BaitUserFile> fl)
 
 
 /********************************************************************************/
-/*										*/
-/*	Context methods 							*/
-/*										*/
+/*                                                                              */
+/*      Context methods                                                         */
+/*                                                                              */
 /********************************************************************************/
 
-void setContextFlag(boolean fg) 		{ context_flag = fg; }
+void setContextFlag(boolean fg)                 { context_flag = fg; }
 
 
 private void outputFile(IvyXmlWriter xw,String key,File f)
@@ -147,15 +147,15 @@ private void outputFile(IvyXmlWriter xw,String key,File f)
    byte [] buf = new byte[8192];
    try (FileInputStream fis = new FileInputStream(f)) {
       for ( ; ; ) {
-	 int rln = fis.read(buf);
-	 if (rln <= 0) break;
-	 for (int i = 0; i < rln; ++i) {
-	    int v = buf[i] & 0xff;
-	    String s1 = Integer.toHexString(v);
-	    if (s1.length() == 1) sbuf.append("0");
-	    sbuf.append(s1);
-	    if ((i%32) == 31) sbuf.append("\n");
-	  }
+         int rln = fis.read(buf);
+         if (rln <= 0) break;
+         for (int i = 0; i < rln; ++i) {
+            int v = buf[i] & 0xff;
+            String s1 = Integer.toHexString(v);
+            if (s1.length() == 1) sbuf.append("0");
+            sbuf.append(s1);
+            if ((i%32) == 31) sbuf.append("\n");
+          }
        }
     }
    catch (IOException e) {
@@ -176,9 +176,9 @@ private void outputFile(IvyXmlWriter xw,String key,File f)
 
 
 /********************************************************************************/
-/*										*/
-/*	Basic Search methods							*/
-/*										*/
+/*                                                                              */
+/*      Basic Search methods                                                    */
+/*                                                                              */
 /********************************************************************************/
 
 void startSearch(BaitGenerateRequest sr)
@@ -191,7 +191,7 @@ void startSearch(BaitGenerateRequest sr)
 
 
 private String createGenerateRequest()
-{											
+{                                                                                       
    String msgn = checkSignature();
    String methodname = bump_location.getSymbolName();
    String pfx = null;
@@ -218,21 +218,21 @@ private String createGenerateRequest()
    int ctr = 0;
    if (test_cases != null) {
       for (BattCallTest bct : test_cases) {
-	 xw.begin("TESTCASE");
-	 xw.field("NAME","TEST_" + (++ctr));
-	 xw.field("TYPE","CALLS");
+         xw.begin("TESTCASE");
+         xw.field("NAME","TEST_" + (++ctr));
+         xw.field("TYPE","CALLS");
          xw.textElement("DESCRIPTION",bct.getTestDescription());          
-	 xw.begin("CALL");
-	 xw.field("METHOD",methodname);
-	 xw.field("OP",bct.getTestOpName());
-	 xw.begin("INPUT");
-	 xw.cdataElement("VALUE",bct.getTestInput());
-	 xw.end("INPUT");
-	 xw.begin("OUTPUT");
-	 xw.cdataElement("VALUE",bct.getTestOutput());
-	 xw.end("OUTPUT");
-	 xw.end("CALL");
-	 xw.end("TESTCASE");
+         xw.begin("CALL");
+         xw.field("METHOD",methodname);
+         xw.field("OP",bct.getTestOpName());
+         xw.begin("INPUT");
+         xw.cdataElement("VALUE",bct.getTestInput());
+         xw.end("INPUT");
+         xw.begin("OUTPUT");
+         xw.cdataElement("VALUE",bct.getTestOutput());
+         xw.end("OUTPUT");
+         xw.end("CALL");
+         xw.end("TESTCASE");
        }
     }
    if (test_code != null) {
@@ -245,14 +245,14 @@ private String createGenerateRequest()
     }
    if (user_tests != null) {
       for (BattTest bt : user_tests) {
-	 xw.begin("TESTCASE");
-	 xw.field("NAME",bt.getName());
-	 xw.field("TYPE","JUNIT");
-	 xw.field("CLASS",bt.getClassName());
-	 xw.field("METHOD",bt.getMethodName());
-	 xw.field("TESTNAME",bt.getMethodName() + "(" + bt.getClassName() + ")");
+         xw.begin("TESTCASE");
+         xw.field("NAME",bt.getName());
+         xw.field("TYPE","JUNIT");
+         xw.field("CLASS",bt.getClassName());
+         xw.field("METHOD",bt.getMethodName());
+         xw.field("TESTNAME",bt.getMethodName() + "(" + bt.getClassName() + ")");
          xw.textElement("DESCRIPTION","Test " + bt.getName());
-	 xw.end("TESTCASE");
+         xw.end("TESTCASE");
        }
     }
    xw.end("TESTS");
@@ -275,7 +275,7 @@ void setupSearchContext(IvyXmlWriter xw)
    BoardProperties bp = BoardProperties.getProperties("Bait");
    
    Element e = BumpClient.getBump().getProjectData(bump_location.getProject(),
-	 false,true,false,false,false);
+         false,true,false,false,false);
    if (e == null) {
       BoardLog.logD("BAIT","No project data available for context for " + bump_location.getProject());
       return;
@@ -315,18 +315,18 @@ void setupSearchContext(IvyXmlWriter xw)
       Manifest manifest = null;
       for (File f : classpaths) manifest = handleManifest(f,manifest);
       try {
-	 tnm = File.createTempFile("baitcontext","jar");
-	 OutputStream ost = new BufferedOutputStream(new FileOutputStream(tnm));
-	 JarOutputStream jst = null;
-	 if (manifest == null) jst = new JarOutputStream(ost);
-	 else jst = new JarOutputStream(ost,manifest);
+         tnm = File.createTempFile("baitcontext","jar");
+         OutputStream ost = new BufferedOutputStream(new FileOutputStream(tnm));
+         JarOutputStream jst = null;
+         if (manifest == null) jst = new JarOutputStream(ost);
+         else jst = new JarOutputStream(ost,manifest);
          
-	 for (File f : classpaths) addToClassContext(f,jst);
-	 jst.close();
+         for (File f : classpaths) addToClassContext(f,jst);
+         jst.close();
        }
       catch (IOException ex) {
-	 BoardLog.logE("BAIT","Problem creating context jar file",ex);
-	 return;
+         BoardLog.logE("BAIT","Problem creating context jar file",ex);
+         return;
        }
     }
    
@@ -338,32 +338,32 @@ void setupSearchContext(IvyXmlWriter xw)
    if (bp.getBoolean("Bait.remote.access")) {
       xw.field("REMOTE",true);
       if (src != null && src.exists()) {
-	 outputFile(xw,"SOURCE",src);
+         outputFile(xw,"SOURCE",src);
        }
       if (data_files != null) {
-	 for (BaitUserFile uf : data_files) {
-	    outputFile(xw,"DATA",uf.getFile());
-	  }
+         for (BaitUserFile uf : data_files) {
+            outputFile(xw,"DATA",uf.getFile());
+          }
        }
       if (tnm != null) {
-	 outputFile(xw,"CONTEXTJAR",tnm);
+         outputFile(xw,"CONTEXTJAR",tnm);
        }
     }
    else {
       if (src != null && src.exists()) {
-	 xw.begin("SOURCE");
-	 xw.field("NAME",src.getPath());
-	 xw.end("SOURCE");
+         xw.begin("SOURCE");
+         xw.field("NAME",src.getPath());
+         xw.end("SOURCE");
        }
       if (data_files != null) {
-	 for (BaitUserFile uf : data_files) {
-	    xw.begin("DATA");
-	    xw.field("NAME",uf.getFile().getPath());
-	    xw.end("DATA");
-	  }
+         for (BaitUserFile uf : data_files) {
+            xw.begin("DATA");
+            xw.field("NAME",uf.getFile().getPath());
+            xw.end("DATA");
+          }
        }
       for (File f : classpaths) {
-	 xw.textElement("CLASSPATH",f.getPath());
+         xw.textElement("CLASSPATH",f.getPath());
        }
     }
    
@@ -434,7 +434,7 @@ private class SearchRunner implements Runnable, ResponseHandler {
       else search_callback.handleGenerateFailed();
     }
 
-}	// end of inner class SearchRunner
+}       // end of inner class SearchRunner
 
 
 
@@ -461,9 +461,9 @@ private String checkSignature()
 
 
 /********************************************************************************/
-/*										*/
-/*	Context Creation Helper methods 					*/
-/*										*/
+/*                                                                              */
+/*      Context Creation Helper methods                                         */
+/*                                                                              */
 /********************************************************************************/
 
 private void startContextFile(IvyXmlWriter xw)
@@ -481,8 +481,8 @@ private void startContextFile(IvyXmlWriter xw)
       mnm = mnm.substring(idx+1);
       idx = cnm.lastIndexOf(".");
       if (idx > 0) {
-	 pnm = cnm.substring(0,idx);
-	 cnm = cnm.substring(idx+1);
+         pnm = cnm.substring(0,idx);
+         cnm = cnm.substring(idx+1);
        }
     }
    if (pnm != null) xw.field("PACKAGE",pnm);
@@ -584,7 +584,7 @@ private void addDirectoryClassFiles(File dir,String pfx,JarOutputStream jst) thr
    if (dir.isDirectory()) {
       File [] dirf = dir.listFiles();
       if (dirf != null) {
-	 for (File f : dirf) addDirectoryClassFiles(f,pfx,jst);
+         for (File f : dirf) addDirectoryClassFiles(f,pfx,jst);
        }
     }
    else if (dir.getPath().endsWith(".class")) addSimpleFile(dir,pfx,jst);
@@ -658,17 +658,17 @@ private void addToJarFile(InputStream ins,String jnm,JarOutputStream jst) throws
 
 
 /********************************************************************************/
-/*										*/
-/*	Search result holder							*/
-/*										*/
+/*                                                                              */
+/*      Search result holder                                                    */
+/*                                                                              */
 /********************************************************************************/
 
 private static class LimbaGenerateResult implements BaitGenerateResult { 
 
    private String result_name;
    private String result_code;
-   private int	  result_lines;
-   private int	  result_size;
+   private int    result_lines;
+   private int    result_size;
    private double result_score;
 
    LimbaGenerateResult(Element xml) {
@@ -680,13 +680,13 @@ private static class LimbaGenerateResult implements BaitGenerateResult {
       result_score = IvyXml.getAttrInt(comp,"SCORE");
     }
 
-   @Override public String getResultName()	{ return result_name; }
-   @Override public String getCode()		{ return result_code; }
-   @Override public int getNumLines()		{ return result_lines; }
-   @Override public int getCodeSize()		{ return result_size; }
+   @Override public String getResultName()      { return result_name; }
+   @Override public String getCode()            { return result_code; }
+   @Override public int getNumLines()           { return result_lines; }
+   @Override public int getCodeSize()           { return result_size; }
    @Override public double getScore()           { return result_score; } 
 
-}	// end of inner class SearchResult
+}       // end of inner class SearchResult
 
 
 
@@ -697,7 +697,7 @@ private static class LimbaUIResult implements BaitGenerateInput {
    LimbaUIResult(Element xml) {
       user_image = null;
       String imghtml = IvyXml.getTextElement(xml,"VALUE");
-      Element x1 = IvyXml.convertStringToXml(imghtml);		// <IMG ...></IMG>
+      Element x1 = IvyXml.convertStringToXml(imghtml);          // <IMG ...></IMG>
       String src = IvyXml.getAttrString(x1,"SRC");
       int idx = src.indexOf(",");
       src = src.substring(idx+1);
@@ -713,13 +713,13 @@ private static class LimbaUIResult implements BaitGenerateInput {
       // jar_string = IvyXml.getTextElement(xml,"RUNJAR");
     }
 
-   @Override public BufferedImage getImage()	{ return user_image; }
+   @Override public BufferedImage getImage()    { return user_image; }
 
-}	// end of inner class S6UIResult
+}       // end of inner class S6UIResult
 
 
 
-}	// end of class BaitGenerateEngine
+}       // end of class BaitGenerateEngine
 
 
 

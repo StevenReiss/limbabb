@@ -280,7 +280,7 @@ private static final class ItemScanner {
       
       for (int i = 0; i < code.length(); ++i) {
          char ch = code.charAt(i);
-         if (inlinecmmt) { 			// check for end of comment
+         if (inlinecmmt) {                      // check for end of comment
             if (ch == '\n') {
                inlinecmmt = false;
              }

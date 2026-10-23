@@ -71,11 +71,11 @@ class BaitGenerateSolution implements BaitConstants, BussEntry
 /*                                                                              */
 /********************************************************************************/
 
-private BaitGenerateResult	for_result;
-private BudaBubble		source_bubble;
-private BudaBubble		result_bubble;
-private JComponent		compact_component;
-private BumpLocation		base_location;
+private BaitGenerateResult      for_result;
+private BudaBubble              source_bubble;
+private BudaBubble              result_bubble;
+private JComponent              compact_component;
+private BumpLocation            base_location;
 
 
 static {
@@ -104,9 +104,9 @@ BaitGenerateSolution(BaitGenerateResult r,BumpLocation base,BudaBubble src)
 
 
 /********************************************************************************/
-/*										*/
-/*	Access methods								*/
-/*										*/
+/*                                                                              */
+/*      Access methods                                                          */
+/*                                                                              */
 /********************************************************************************/
 
 @Override public String getEntryName()
@@ -156,9 +156,9 @@ BaitGenerateSolution(BaitGenerateResult r,BumpLocation base,BudaBubble src)
 
 
 /********************************************************************************/
-/*										*/
-/*	Code to compute a result summary					*/
-/*										*/
+/*                                                                              */
+/*      Code to compute a result summary                                        */
+/*                                                                              */
 /********************************************************************************/
 
 private String computeSummary()
@@ -185,17 +185,17 @@ private String computeSummary()
    int ctr = 0;
    for (String s : decls) {
       if (ctr++ > 0) {
-	 buf.append("<tr><td></td>");
+         buf.append("<tr><td></td>");
        }
       buf.append("<td>");
       if (s.length() > 48) {
-	 int i = 48;
-	 while (i > 30) {
-	    char ch = s.charAt(i);
-	    if (!Character.isLetterOrDigit(ch)) break;
-	    --i;
+         int i = 48;
+         while (i > 30) {
+            char ch = s.charAt(i);
+            if (!Character.isLetterOrDigit(ch)) break;
+            --i;
           }
-	 s = s.substring(0,i) + " ...";
+         s = s.substring(0,i) + " ...";
        }
       buf.append(s);
       buf.append("</td></tr>\n");
@@ -218,42 +218,42 @@ private List<String> getDeclarations(String cd)
    int bracect = 0;
    try {
       while (str.nextToken() != StreamTokenizer.TT_EOF) {
-	 switch (str.ttype) {
-	    case '{' :
-	    case ';' :
-	       if (decl != null) {
-		  decls.add(decl.toString());
-		  decl = null;
-		  lastwd = false;
-		}
-	       break;
-	  }
-	 switch (str.ttype) {
-	    case '{' :
-	       ++bracect;
-	       break;
-	    case '}' :
-	       if (bracect > 0) --bracect;
-	       break;
-	    case StreamTokenizer.TT_WORD :
-	       if (bracect == 0 && decl == null) decl = new StringBuffer();
-	       if (decl != null) {
-		  if (lastwd) decl.append(" ");
-		  decl.append(str.sval);
-		  lastwd = true;
+         switch (str.ttype) {
+            case '{' :
+            case ';' :
+               if (decl != null) {
+                  decls.add(decl.toString());
+                  decl = null;
+                  lastwd = false;
                 }
-	       break;
-	    default :
-	       if (decl != null) decl.append((char) str.ttype);
-	       lastwd = false;
-	       break;
-	  }
+               break;
+          }
+         switch (str.ttype) {
+            case '{' :
+               ++bracect;
+               break;
+            case '}' :
+               if (bracect > 0) --bracect;
+               break;
+            case StreamTokenizer.TT_WORD :
+               if (bracect == 0 && decl == null) decl = new StringBuffer();
+               if (decl != null) {
+                  if (lastwd) decl.append(" ");
+                  decl.append(str.sval);
+                  lastwd = true;
+                }
+               break;
+            default :
+               if (decl != null) decl.append((char) str.ttype);
+               lastwd = false;
+               break;
+          }
        }
       if (decl != null) {
-	 decls.add(decl.toString());
+         decls.add(decl.toString());
        }
     }
-   catch (IOException e) { }		// can't happen
+   catch (IOException e) { }            // can't happen
    
    return decls;
 }
@@ -261,9 +261,9 @@ private List<String> getDeclarations(String cd)
 
 
 /********************************************************************************/
-/*										*/
-/*	Methods to insert a solution						*/
-/*										*/
+/*                                                                              */
+/*      Methods to insert a solution                                            */
+/*                                                                              */
 /********************************************************************************/
 
 private void replaceWithSolution()
@@ -283,10 +283,10 @@ private void replaceWithSolution()
       int doff1 = bfo1.getFragmentOffset(doff);
       int eoff1 = bfo1.getFragmentOffset(eoff);
       if (doff1 >= 0 && eoff1 > 0) {
-	 doff = doff1;
-	 eoff = eoff1;
-	 bfo = bfo1;
-	 indent = true;
+         doff = doff1;
+         eoff = eoff1;
+         bfo = bfo1;
+         indent = true;
        }
     }
    
@@ -319,30 +319,30 @@ private int [] computeOffsets(BaleFileOverview bfo,int soff,int eoff)
    char lastchar = 0;
    for (int i = 0; i < code.length(); ++i) {
       char ch = code.charAt(i);
-      if (inlinecmmt) { 			// check for end of comment
-	 if (ch == '\n') {
-	    inlinecmmt = false;
-	  }
+      if (inlinecmmt) {                         // check for end of comment
+         if (ch == '\n') {
+            inlinecmmt = false;
+          }
        }
       else if (inareacmmt) {
-	 if (lastchar == '*' && ch == '/') {
-	    inareacmmt = false;
-	    ch = ' ';
-	  }
+         if (lastchar == '*' && ch == '/') {
+            inareacmmt = false;
+            ch = ' ';
+          }
        }
       if (Character.isLetterOrDigit(ch) || ch == '@') {
-	 if (!inlinecmmt && !inareacmmt) {
-	    off = i;
-	    break;
-	  }
+         if (!inlinecmmt && !inareacmmt) {
+            off = i;
+            break;
+          }
        }
       if (lastchar == '/') {                    // check for start of comment
-	 if (ch == '/') {
-	    inlinecmmt = true;
-	  }
-	 else if (ch == '*') {
-	    inareacmmt = true;
-	  }
+         if (ch == '/') {
+            inlinecmmt = true;
+          }
+         else if (ch == '*') {
+            inareacmmt = true;
+          }
        }
       lastchar = ch;
     }
@@ -361,9 +361,9 @@ private int [] computeOffsets(BaleFileOverview bfo,int soff,int eoff)
 
 
 /********************************************************************************/
-/*										*/
-/*	Bubble containing solution						*/
-/*										*/
+/*                                                                              */
+/*      Bubble containing solution                                              */
+/*                                                                              */
 /********************************************************************************/
 
 private class ResultBubble extends BudaBubble {
@@ -393,7 +393,7 @@ private class ResultBubble extends BudaBubble {
       pm.show(this,e.getX(),e.getY());
     }
 
-}	// end of inner class ResultBubble
+}       // end of inner class ResultBubble
 
 
 private class ResultEditor extends SwingEditorPane {
@@ -416,15 +416,15 @@ private class ResultEditor extends SwingEditorPane {
       super.paintComponent(g);
     }
    
-}	// end of inner class ResultEditor
+}       // end of inner class ResultEditor
 
 
 
 
 /********************************************************************************/
-/*										*/
-/*	Accept a solution							*/
-/*										*/
+/*                                                                              */
+/*      Accept a solution                                                       */
+/*                                                                              */
 /********************************************************************************/
 
 private class AcceptAction extends AbstractAction {
@@ -439,7 +439,7 @@ private class AcceptAction extends AbstractAction {
       replaceWithSolution();
     }
    
-}	// end of inner class AcceptAction
+}       // end of inner class AcceptAction
 
 
 }       // end of class BaitGenerateSolution

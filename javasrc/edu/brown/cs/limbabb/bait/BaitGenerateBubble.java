@@ -209,14 +209,14 @@ private void setupTestPanel(TestChoice tc)
    test_type = tc;
    switch (tc) {
       case INPUT_OUTPUT :
-	 c = iotest_panel.getPanel();
-	 break;
+         c = iotest_panel.getPanel();
+         break;
       case USER_TEST :
-	 c = user_panel.getComponent();
-	 break;
+         c = user_panel.getComponent();
+         break;
       case TEST_CASES :
-	 c = case_panel.getComponent();
-	 break;
+         c = case_panel.getComponent();
+         break;
     }
    
    if (c != null) {
@@ -234,9 +234,9 @@ private void setupTestPanel(TestChoice tc)
 
 
 /********************************************************************************/
-/*										*/
-/*	Handle actions and updates						*/
-/*										*/
+/*                                                                              */
+/*      Handle actions and updates                                              */
+/*                                                                              */
 /********************************************************************************/
 
 private void checkStatus()
@@ -248,15 +248,15 @@ private void checkStatus()
    if (type_field != null) {
       TestChoice tc = (TestChoice) type_field.getSelectedItem();
       switch (tc) {
-	 case INPUT_OUTPUT :
-	    sts &= iotest_panel.validate();
-	    break;
-	 case USER_TEST :
-	    sts &= user_panel.validate();
-	    break;
-	 case TEST_CASES :
-	    sts &= case_panel.validate();
-	    break;
+         case INPUT_OUTPUT :
+            sts &= iotest_panel.validate();
+            break;
+         case USER_TEST :
+            sts &= user_panel.validate();
+            break;
+         case TEST_CASES :
+            sts &= case_panel.validate();
+            break;
        }
     }
    
@@ -314,7 +314,7 @@ private final class GeneratePanel extends SwingGridPanel {
       g.fillRect(0, 0, d.width, d.height);
     }
    
-}	// end of inner class TestPanel
+}       // end of inner class TestPanel
 
 
 
@@ -403,7 +403,7 @@ private class GenerateRequest implements BaitGenerateRequest, Runnable {
       bba.addLink(bbl);
     }
    
-}	// end of inner class SearchRequest
+}       // end of inner class SearchRequest
 
 
 /********************************************************************************/
@@ -421,7 +421,7 @@ private void scanForPrompt()
    String code = null;
    try {
       code = bfo.getText(bump_location.getDefinitionOffset(),
-	    bump_location.getDefinitionEndOffset() - bump_location.getDefinitionOffset());
+            bump_location.getDefinitionEndOffset() - bump_location.getDefinitionOffset());
       
     }
    catch (BadLocationException e) {
@@ -435,14 +435,14 @@ private void scanForPrompt()
    StringBuffer text = new StringBuffer();
    for (int i = 0; i < code.length(); ++i) {
       char ch = code.charAt(i);
-      if (inlinecmmt) { 			// check for end of comment
-	 if (ch == '\n') {
-	    inlinecmmt = false;
+      if (inlinecmmt) {                         // check for end of comment
+         if (ch == '\n') {
+            inlinecmmt = false;
             if (!text.isEmpty()) text.append("\n");
           }
        }
       else if (inareacmmt) {
-	 if (lastchar == '*' && ch == '/') {
+         if (lastchar == '*' && ch == '/') {
             int ln = text.length();
             for (int j = ln-1; j >= 0; --j) {
                Character c1 = text.charAt(j);
@@ -450,9 +450,9 @@ private void scanForPrompt()
                text = text.delete(j+1,ln);
                break;
              }
-	    inareacmmt = false;
+            inareacmmt = false;
             if (!text.isEmpty()) text.append("\n");
-	  }
+          }
        }
       
       if (inareacmmt || inlinecmmt) {
@@ -463,17 +463,17 @@ private void scanForPrompt()
          if (ch == '\n') startline = true;
        }
       else if (Character.isLetterOrDigit(ch)) {
-	 break;
+         break;
        }
       else if (lastchar == '/') {
-	 if (ch == '/') {
-	    inlinecmmt = true;
+         if (ch == '/') {
+            inlinecmmt = true;
             startline = true;
-	  }
-	 else if (ch == '*') {
-	    inareacmmt = true;
+          }
+         else if (ch == '*') {
+            inareacmmt = true;
             startline = true;
-	  }
+          }
        }
       else if (ch == '\n') {
          startline = true;
@@ -488,9 +488,9 @@ private void scanForPrompt()
 
 
    /********************************************************************************/
-/*										*/
-/*	Test case panel 							*/
-/*										*/
+/*                                                                              */
+/*      Test case panel                                                         */
+/*                                                                              */
 /********************************************************************************/
 
 private class TestCasePanel implements ListSelectionListener {
@@ -517,7 +517,7 @@ private class TestCasePanel implements ListSelectionListener {
        }
     }
    
-   JComponent getComponent()		{ return scroll_pane; }
+   JComponent getComponent()            { return scroll_pane; }
    
    List<BattTest> getUserTests() {
       List<BattTest> rslt = new ArrayList<BattTest>();
@@ -538,22 +538,22 @@ private class TestCasePanel implements ListSelectionListener {
       checkStatus();
     }
    
-}	// end of inner class TestCasePanel
+}       // end of inner class TestCasePanel
 
 
 
 /********************************************************************************/
-/*										*/
-/*	User code panel 							*/
-/*										*/
+/*                                                                              */
+/*      User code panel                                                         */
+/*                                                                              */
 /********************************************************************************/
 
 private class UserCodePanel implements CaretListener {
    
    private SwingGridPanel code_panel;
-   private JTextArea	code_area;
+   private JTextArea    code_area;
    private JTextField   description_area;
-   private JScrollPane	scroll_pane;
+   private JScrollPane  scroll_pane;
    
    UserCodePanel() {
       code_area = new SwingTextArea(5,40);
@@ -567,7 +567,7 @@ private class UserCodePanel implements CaretListener {
       code_panel.addRawComponent("Code",scroll_pane);
     }
    
-   JComponent getComponent()		{ return code_panel; }
+   JComponent getComponent()            { return code_panel; }
    
    String getTestCode() {
       return code_area.getText().trim();
@@ -589,13 +589,13 @@ private class UserCodePanel implements CaretListener {
       checkStatus();
     }
    
-}	// end of inner class UserCodePanel
+}       // end of inner class UserCodePanel
 
 
 /********************************************************************************/
-/*										*/
-/*	Data and callback handler for iotest panel				*/
-/*										*/
+/*                                                                              */
+/*      Data and callback handler for iotest panel                              */
+/*                                                                              */
 /********************************************************************************/
 
 private class TestAction implements BattConstants.BattTestBubbleCallback {
@@ -610,11 +610,11 @@ private class TestAction implements BattConstants.BattTestBubbleCallback {
       
     }
    
-   @Override public String getButtonName()			{ return "Start Code Search"; }
-   @Override public BumpLocation getLocation()		{ return for_location; }
-   @Override public BattConstants.NewTestMode getTestMode()	{ return test_mode; }
-   @Override public String getClassName()			{ return null; }
-   @Override public boolean getCreateClass()			{ return false; }
+   @Override public String getButtonName()                      { return "Start Code Search"; }
+   @Override public BumpLocation getLocation()          { return for_location; }
+   @Override public BattConstants.NewTestMode getTestMode()     { return test_mode; }
+   @Override public String getClassName()                       { return null; }
+   @Override public boolean getCreateClass()                    { return false; }
    
    @Override public void itemUpdated() {
       checkStatus();
@@ -629,13 +629,13 @@ private class TestAction implements BattConstants.BattTestBubbleCallback {
       BoardLog.logD("BAIT","START SEARCH WITH " + code);
     }
    
-}	// end of inner class TestAction
+}       // end of inner class TestAction
 
 
 /********************************************************************************/
-/*										*/
-/*	Panel for handling data files						*/
-/*										*/
+/*                                                                              */
+/*      Panel for handling data files                                           */
+/*                                                                              */
 /********************************************************************************/
 
 private void loadDataFiles()
@@ -666,7 +666,7 @@ private void saveDataFiles()
       IvyXmlWriter xw = new IvyXmlWriter(f1);
       xw.begin("DATAFILES");
       for (BaitUserFile df : data_files) {
-	 df.addEntry(xw);
+         df.addEntry(xw);
        }
       xw.end("DATAFILES");
       xw.close();
@@ -687,9 +687,9 @@ private boolean editUserFile(BaitUserFile uf)
    JComboBox<UserFileType> typ = pnl.addChoice("Access",UserFileType.READ,null);
    
    int fg = JOptionPane.showOptionDialog(this,pnl,"Edit User Data File",
-	 JOptionPane.OK_CANCEL_OPTION,
-	 JOptionPane.PLAIN_MESSAGE,
-	 null,null,null);
+         JOptionPane.OK_CANCEL_OPTION,
+         JOptionPane.PLAIN_MESSAGE,
+         null,null,null);
    if (fg != 0) return false;
    
    String l = lnm.getText();
@@ -733,7 +733,7 @@ private class DataFilePanel extends SwingListPanel<BaitUserFile> {
       return null;
     }
    
-}	// end of inner class DataFilePanel
+}       // end of inner class DataFilePanel
 
 
 
