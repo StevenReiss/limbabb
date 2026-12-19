@@ -366,14 +366,15 @@ private final class SubmitAction implements ActionListener {
       String text = input_area.getText();
       if (text.isBlank()) return;
       appendQuery(text);
+      
       JButton btn = (JButton) evt.getSource();
       String what = btn.getText();
-      
       for (BaitInputListener al : input_listeners) {
          al.handleInput(text,what);
        }
       
       input_area.setText("");
+      updateButtons();
     }
 
 }       // end of inner class SubmitAction
